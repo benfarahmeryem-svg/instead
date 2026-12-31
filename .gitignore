@@ -1,0 +1,8 @@
+# Signing key and its password: never commit these
+android/signing/
+*.jks
+*.keystore
+android/build/
+*.apk
+*.idsig
+.claude/

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Instead of scrolling</title>
+<meta name="claude:search" content="A personal focus app for swapping short videos and social media for real activities. Pick how long you have, get a small first step such as reading, crochet or cooking, and run a timer. A pause button helps with the urge to scroll. Every five minutes adds a row to a knitted weekly chart on a yellow page. Also: habit tracker, focus timer, screen time helper.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f9bf2c,#2a1230);--ink:light-dark(#2a1230,#ffeec2);--low:light-dark(#ffd2da,#3b1b43);--field:light-dark(#fff7e2,#1d0b22);--btn:light-dark(#2a1230,#f9bf2c);--on:light-dark(#fff7e2,#2a1230);--red:light-dark(#c42d1a,#ff8a73);--ghost:light-dark(#edac10,#40204a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.big{font-family:Gabarito,system-ui,sans-serif;line-height:1.05;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,38px)}h3{font-size:20px;line-height:1.2}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>div{max-width:1240px;margin:auto}
+.low{background:var(--low)}
+.two{display:grid;gap:36px clamp(28px,5vw,72px);grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.col{display:grid;gap:18px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:46px;padding:8px 18px;border:2px solid var(--ink);border-radius:23px;background:none;font-weight:600;cursor:pointer}
+button.main{background:var(--btn);border-color:var(--btn);color:var(--on)}
+button.quiet{border-color:transparent;padding-inline:10px;text-decoration:underline;text-underline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--field)}
+label{display:grid;gap:5px;font-weight:600}
+#sug{background:var(--field);border-radius:18px;padding:22px;display:grid;gap:10px;min-height:116px;align-content:start}
+#sug h3{font-size:30px}
+#week svg{display:block;width:100%;height:auto}
+.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:14px;margin-top:8px}
+.days b{display:block;font-size:16px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.facts .big{font-size:clamp(24px,3.4vw,36px);overflow-wrap:break-word}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:2px solid color-mix(in srgb,var(--ink) 18%,transparent);padding:10px 0;display:flex;gap:12px;align-items:center}
+li>div{flex:1}li small{display:block;font-size:14px}
+.yarn{flex:none;width:26px;height:26px;border-radius:50%;background:repeating-linear-gradient(40deg,#0003 0 2px,transparent 2px 6px),var(--c)}
+form{display:grid;gap:14px}
+#setup label{display:flex;gap:14px;font-weight:400;flex:1;cursor:pointer;align-items:start}
+#setup b{display:block}#setup input{width:24px;min-height:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--red)}
+#setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:48px}
+#setup li{align-items:start}
+dialog{border:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);padding:24px max(5vw,16px);overflow:auto}
+dialog>div{min-height:100%;max-width:640px;margin:auto;display:grid;gap:18px;align-content:center;justify-items:center;text-align:center}
+dialog .row{justify-content:center}
+#cloth{width:min(100%,58vh);height:auto}
+#left{font-size:clamp(54px,14vw,88px);font-variant-numeric:tabular-nums}
+#ball{width:min(46vw,24vh,210px);aspect-ratio:1;margin:28px;border-radius:50%;--c:#d93a26;background:repeating-linear-gradient(40deg,#0002 0 4px,transparent 4px 13px),radial-gradient(circle at 34% 28%,#ef6a4f,var(--c) 62%);animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.72)}40%{transform:scale(1.18)}}
+#toast{position:fixed;inset:auto 16px 18px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 18px;display:flex;gap:10px;align-items:center;z-index:9}
+#toast button{border:0}
+[hidden]{display:none!important}
+@media(max-width:480px){#mins{gap:8px}#mins button{padding-inline:12px}#ball{margin:14px}.facts{grid-template-columns:1fr 1fr}.facts>:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="band"><div class="two">
+  <div class="col">
+    <h1>What will you do instead of scrolling?</h1>
+    <div class="row" id="mins" role="group" aria-label="How long do you have?"></div>
+    <div id="sug" aria-live="polite"><h3 id="sName"></h3><p id="sStep"></p></div>
+    <div class="row"><button class="main" id="go">Start</button><button id="next">Another idea</button></div>
+    <div><button id="urge" class="quiet" style="padding-left:0;color:var(--red)">I’m about to scroll. Help me pause.</button></div>
+  </div>
+  <div class="col">
+    <div id="week"></div>
+    <p id="weekNote"></p>
+  </div>
+</div></section>
+
+<section class="band low"><div class="col" style="gap:32px">
+  <div class="facts" id="facts"></div>
+  <div class="two">
+    <div class="col"><h2>What you did</h2><ul id="log"></ul><button id="more" hidden>Show older</button></div>
+    <form id="past"><h2>Add something you already did</h2>
+      <label>Activity<select id="pastWhat"></select></label>
+      <label>Minutes<input id="pastMin" type="number" inputmode="numeric" min="1" max="600" value="20" required></label>
+      <div><button class="main">Add to today</button></div></form>
+  </div>
+</div></section>
+
+<section class="band"><div class="two">
+  <div class="col"><h2>Your activities</h2><ul id="habits"></ul></div>
+  <form id="hform"><h2 id="hTitle">Add an activity</h2>
+    <label>Name<input id="hName" maxlength="40" placeholder="Guitar" required></label>
+    <label>Small first steps, one per line<textarea id="hSteps" rows="4" maxlength="800" placeholder="Tune it and play one song you know"></textarea></label>
+    <label>Shortest useful time<select id="hMin"><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
+    <div class="row"><button class="main" id="hSave">Add activity</button><button type="button" id="hCancel" hidden>Cancel</button></div></form>
+</div></section>
+
+<section class="band low"><div class="col">
+  <h2>Make scrolling harder to start</h2>
+  <p style="max-width:65ch">This page can’t block other apps. Your phone can, and a few minutes of setup does more than willpower. Menu names vary a little between versions.</p>
+  <ul id="setup"></ul>
+  <p id="saved" style="font-size:14px"></p>
+</div></section>
+</main>
+
+<dialog id="timer" aria-labelledby="tName"><div>
+  <h2 id="tName"></h2><p id="tStep"></p>
+  <svg id="cloth" aria-hidden="true"></svg>
+  <div class="big" id="left" role="timer"></div>
+  <div class="row" id="tRun"><button class="main" id="pause">Pause</button><button id="plus">Add 5 minutes</button><button id="finish">Finish now</button></div>
+  <div class="row" id="tDone" hidden><button class="main" id="close">Done</button><button id="again">Keep going, 10 more</button></div>
+  <p id="tNote" style="font-size:14px">Put your phone face down. The time keeps counting if the screen locks, but the chime may not play.</p>
+</div></dialog>
+
+<dialog id="pauseDlg" aria-labelledby="pTitle"><div>
+  <h2 id="pTitle">Give it one minute</h2>
+  <p>Urges rise and fade. Breathe in as the yarn grows, out as it shrinks.</p>
+  <div id="ball" aria-hidden="true"></div>
+  <p class="big" style="font-size:28px" id="breath"></p>
+  <p><b>What set it off?</b></p>
+  <div class="row" id="trigs"></div>
+  <div class="row"><button class="main" id="pInstead">Do something instead</button><button id="pPassed">The urge passed</button></div>
+  <button class="quiet" id="pScroll">Scroll for 10 minutes, then stop</button>
+  <button class="quiet" id="pBack">Go back</button>
+</div></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('instead.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('instead.'+k,JSON.stringify(v))}catch{}}};
+const COLORS=['#d93a26','#0f7f86','#f283a8','#8a4bb0','#3f7d3a','#2f62c9','#fff6e0','#b85a10','#6fb1dc'];
+const BASE={
+ read:{n:'Read',c:0,m:5,s:['Open your book and read two pages. Carry on if you like it.','Pick up the book nearest to you and read its first page.','Read one chapter somewhere away from your phone.']},
+ crochet:{n:'Crochet',c:2,m:15,s:['Get your hook and yarn and make one row.','Practise a small granny square.','Pick up an unfinished piece and do ten stitches.']},
+ cook:{n:'Cook',c:7,m:30,s:['Open the fridge, choose one ingredient and cook around it.','Make soup from whatever vegetables you have.','Cook something you haven’t made in a year.']},
+ walk:{n:'Walk',c:4,m:5,s:['Put your shoes on and walk to the end of the street.','Walk without headphones and notice five sounds.','Take a route you don’t usually take.']},
+ draw:{n:'Draw',c:5,m:5,s:['Draw the object in front of you without lifting the pen.','Draw your hand.','Fill one page with small patterns.']},
+ tidy:{n:'Tidy one spot',c:1,m:5,s:['Clear one drawer.','Put away ten things.','Wipe down the table and leave it empty.']},
+ clean:{n:'Clean',c:8,m:15,s:['Put on music and wash the dishes.','Clean the bathroom sink and mirror.','Sweep or vacuum one room.','Change your bed sheets.']},
+ stretch:{n:'Stretch',c:3,m:5,s:['Roll your shoulders, then reach for your toes.','Lie on the floor and stretch your back.','Stretch your neck and wrists slowly.']},
+ write:{n:'Write',c:6,m:5,s:['Write three sentences about today.','Write a letter to someone you miss.','List what you want to have done by next month.']}};
+const SETUP=[['limit-ios','Set an app limit on iPhone','Settings, Screen Time, App Limits. Add your social apps and choose a daily time.'],
+ ['limit-android','Set an app timer on Android','Settings, Digital Wellbeing, then the dashboard. Set a timer beside each app.'],
+ ['shorts','Limit Shorts inside YouTube','In the YouTube app’s settings, look under Time management for the Shorts feed limit.'],
+ ['push','Turn off social notifications','Keep messages from people. Turn off likes, suggestions and “you might have missed”.'],
+ ['home','Take the apps off your home screen','Better still, delete one for a week and use its website when you need it.'],
+ ['swap','Swap what’s within reach','Put your book or yarn where your phone usually sits.'],
+ ['bed','Charge your phone outside the bedroom','Use a separate alarm clock, so scrolling isn’t the first or last thing you do.']];
+const TRIGS=['Bored','Tired','Stressed','Avoiding something','Just habit'];
+
+/* Saving: local first, then the private per-person database when it is available. */
+const COLS=['sessions','habits','setup'],cloud={sessions:{},habits:{},setup:{}},local=ls.get('data',{sessions:{},habits:{},setup:{}});
+let db=null,uid=null,q=Promise.resolve();
+const path=c=>'data/users/'+uid+'/lists/'+c;
+const all=c=>({...cloud[c],...local[c]});
+const status=t=>$('saved').textContent=t;
+function push(c,id){if(!db)return;q=q.then(async()=>{const v=local[c][id];if(!v)return;try{await db.doc(path(c)+'/'+id).set(v);cloud[c][id]=v;if(local[c][id]===v){delete local[c][id];ls.set('data',local)}status('Saved privately to your account.')}catch{status('Couldn’t reach your account, so new entries are saved on this device for now.')}})}
+function put(c,id,v){local[c][id]=v;ls.set('data',local);push(c,id);render()}
+function del(c,id){delete local[c][id];ls.set('data',local);const old=cloud[c][id];delete cloud[c][id];render();
+ if(db)q=q.then(()=>db.doc(path(c)+'/'+id).delete()).catch(()=>{if(old){cloud[c][id]=old;render();toast('Couldn’t remove that. Try again.')}})}
+async function connect(){status('Saved on this device.');if(!window.claude?.use)return;
+ try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;uid=await u.id();if(!uid)return;db=d;
+  for(const c of COLS){db.collection(path(c)).onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());cloud[c]=o;status('Saved privately to your account.');render()},()=>status('Couldn’t load your saved entries. Reload to try again.'));
+   Object.keys(local[c]).forEach(id=>push(c,id))}
+ }catch{status('Saved on this device only.')}}
+
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const habits=()=>Object.entries({...BASE,...all('habits')}).map(([id,h])=>({id,...h})).filter(h=>!h.off);
+const col=c=>COLORS[c]||COLORS[0];
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+const ago=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-n)};
+const sess=()=>Object.entries(all('sessions')).map(([id,s])=>({id,...s})).sort((a,b)=>a.at-b.at);
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+const V=(x,y)=>`M${x+1.5} ${y}L${x+5} ${y+6}M${x+8.5} ${y}L${x+5} ${y+6}`;
+
+let toastT;
+function toast(t,undo){const e=$('toast');e.firstChild.textContent=t;e.lastChild.hidden=!undo;e.lastChild.onclick=()=>{undo();e.hidden=true};e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,7000)}
+
+/* Suggestion */
+let mins=ls.get('mins',15),sug={id:'crochet',i:0},shown=20,editing=null;
+function pool(){return habits().filter(h=>h.m<=mins)}
+function another(){const p=pool(),o=p.filter(h=>h.id!==sug.id),l=o.length?o:p;if(l.length){const h=l[Math.floor(Math.random()*l.length)];sug={id:h.id,i:Math.floor(Math.random()*Math.max(1,h.s.length))}}draw()}
+function draw(){
+ $('mins').innerHTML=[5,15,30,60].map(m=>`<button data-m="${m}" aria-pressed="${m===mins}">${m===60?'1 hour':m+' min'}</button>`).join('');
+ const h=pool().find(h=>h.id===sug.id);
+ if(!h&&pool().length)return another();
+ $('sName').textContent=h?h.n:'Nothing fits that time';$('sStep').textContent=h?h.s[sug.i%h.s.length]||'Start small. The first two minutes are the hard part.':'Pick a longer time, or add an activity below.';
+ $('go').disabled=$('next').disabled=!h;$('go').textContent=`Start ${mins===60?'1 hour':mins+' minutes'}`}
+
+/* Weekly knitting */
+function week(S){
+ const days=[6,5,4,3,2,1,0].map(ago),W=4,H=20,done=S.filter(s=>s.k==='do');
+ const by=days.map(d=>done.filter(s=>day(s.at)===day(d))),tot=by.map(a=>a.reduce((n,s)=>n+s.min,0));
+ let per=5;while(by.some(a=>a.reduce((n,s)=>n+Math.max(1,Math.round(s.min/per)),0)>H)&&per<120)per+=5;
+ let g='';const hem=['#d93a26','#fff6e0','#0f7f86'];
+ const line=(x,r,c)=>{let p='';for(let i=0;i<W;i++)p+=V(x+i*10,(H-1-r)*7+3);return `<path d="${p}" stroke="${c}"/>`};
+ by.forEach((a,k)=>{const x=k*44,rows=[];a.forEach(s=>{for(let i=0;i<Math.max(1,Math.round(s.min/per));i++)rows.push(col(s.c))});
+  for(let r=0;r<H;r++)g+=line(x,r,rows[r]||'var(--ghost)');
+  for(let r=0;r<3;r++)g+=line(x,-1-r,hem[r])});
+ $('week').innerHTML=`<svg viewBox="0 0 304 165" role="img" aria-label="Minutes per day this week" fill="none" stroke-width="3.7" stroke-linecap="round">${g}</svg><div class="days">${days.map((d,i)=>`<span>${i===6?'Today':d.toLocaleDateString('en',{weekday:'short'})}<b>${tot[i]||'–'}</b></span>`).join('')}</div>`;
+ $('weekNote').textContent=tot.some(Boolean)?`Minutes per day. Each row is about ${per} minutes, in the colour of what you did.`:'Every 5 minutes away from the feed knits a row here. Your first one is waiting.';
+ return tot.reduce((a,b)=>a+b,0)}
+
+function render(){
+ const S=sess(),from=+ago(6),wk=S.filter(s=>s.at>=from),sum=week(S);
+ const count={};wk.forEach(s=>s.t&&(count[s.t]=(count[s.t]||0)+1));const top=Object.entries(count).sort((a,b)=>b[1]-a[1])[0];
+ const pz=wk.filter(s=>s.k==='pass').length;
+ $('facts').innerHTML=[[dur(sum),'on your own things, last 7 days'],[pz,pz===1?'urge you let pass':'urges you let pass'],[top?esc(top[0]):'None yet','most common trigger']].map(f=>`<div><p class="big">${f[0]}</p><p>${f[1]}</p></div>`).join('');
+ const R=S.slice().reverse();
+ $('log').innerHTML=R.slice(0,shown).map(s=>{const d=new Date(s.at),n=s.k==='pass'?'Let an urge pass':s.k==='scroll'?'Scrolled, with a limit':s.n;
+  return `<li><span class="yarn" style="--c:${s.k==='do'?col(s.c):'#8d7f8f'}"></span><div><b>${esc(n)}</b><small>${[s.min?dur(+s.min):'',day(d)===day(Date.now())?'today':d.toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'}),d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),s.t].filter(Boolean).map(esc).join(', ')}</small></div><button class="quiet" data-del="${esc(s.id)}" aria-label="Remove ${esc(n)}">Remove</button></li>`}).join('')||'<li>Nothing yet. Start with five minutes.</li>';
+ $('more').hidden=R.length<=shown;
+ const hs=habits();
+ $('habits').innerHTML=hs.map(h=>`<li><span class="yarn" style="--c:${col(h.c)}"></span><div><b>${esc(h.n)}</b><small>${h.m===60?'1 hour':esc(h.m)+' min'} or more</small></div><button class="quiet" data-edit="${esc(h.id)}" aria-label="Edit ${esc(h.n)}">Edit</button><button class="quiet" data-off="${esc(h.id)}" aria-label="Remove ${esc(h.n)}">Remove</button></li>`).join('')||'<li>No activities. Add one to get ideas.</li>';
+ const sel=$('pastWhat'),was=sel.value,opts=hs.map(h=>`<option value="${esc(h.id)}">${esc(h.n)}</option>`).join('');
+ if(sel.dataset.o!==opts){sel.innerHTML=opts;sel.dataset.o=opts;if(hs.some(h=>h.id===was))sel.value=was}
+ const st=all('setup');SETUP.forEach(([id])=>{$('set-'+id).checked=!!st[id]?.done});
+ draw()}
+
+/* Timer */
+let run=ls.get('run',null),tick=null,audio=null,last=null;
+const NC=22,NR=13;
+$('cloth').setAttribute('viewBox',`0 0 ${NC*10} ${NR*6+4}`);
+$('cloth').innerHTML=Array.from({length:NC*NR},(_,i)=>{const r=Math.floor(i/NC),x=r%2?NC-1-i%NC:i%NC;return `<path d="${V(x*10,(NR-1-r)*6+2)}" fill="none" stroke-width="3.7" stroke-linecap="round"/>`}).join('');
+const st=[...$('cloth').children];
+const el=()=>run.base+(run.since?Math.max(0,Date.now()-run.since):0);
+function chime(){try{[523,659,784].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1)})}catch{}}
+function begin(r){run={base:0,since:Date.now(),...r};ls.set('run',run);try{audio??=new AudioContext();audio.resume()}catch{}open()}
+function open(){$('tName').textContent=run.n;$('tStep').textContent=run.step||'';$('tRun').hidden=false;$('tDone').hidden=true;$('tNote').hidden=run.k==='scroll';if(!$('timer').open)$('timer').showModal();clearInterval(tick);tick=setInterval(paint,500);paint()}
+function paint(){if(!run)return;const e=Math.min(el(),run.dur),s=Math.ceil((run.dur-e)/1000),n=Math.floor(e/run.dur*st.length);
+ $('left').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');document.title=$('left').textContent+' '+run.n;
+ const c=run.k==='scroll'?'#8d7f8f':col(run.c);st.forEach((p,i)=>{const w=i<n?c:'var(--ghost)';if(p.getAttribute('stroke')!==w)p.setAttribute('stroke',w)});
+ $('pause').textContent=run.since?'Pause':'Resume';
+ if(e>=run.dur)end(true)}
+function end(full){const e=Math.min(el(),run.dur),at=full&&run.since?run.since+run.dur-run.base:Date.now(),m=Math.round(e/60000);clearInterval(tick);last=run;run=null;ls.set('run',null);document.title='Instead of scrolling';
+ if(m){const v={k:last.k,n:last.n,c:last.c??0,min:m,at};if(last.t)v.t=last.t;put('sessions',newId(),v)}
+ if(full)chime();
+ $('tName').textContent=last.k==='scroll'?'Time’s up. Close the app.':m?`${dur(m)} of ${last.n.toLowerCase()}`:'Stopped early';
+ $('tStep').textContent=last.k==='scroll'?'You set a limit and saw it through. Ready for something better?':m?'Added to your week.':'Under a minute, so it isn’t in your week. Try again whenever you like.';
+ $('left').textContent=m?'Done':'0:00';$('tRun').hidden=true;$('tDone').hidden=false;$('again').hidden=last.k==='scroll';$('tNote').hidden=true;$('close').focus()}
+
+$('mins').onclick=e=>{const m=+e.target.dataset.m;if(m){mins=m;ls.set('mins',m);draw();$('mins').querySelector(`[data-m="${m}"]`).focus()}};
+$('next').onclick=another;
+$('go').onclick=()=>{const h=pool().find(h=>h.id===sug.id);if(h)begin({k:'do',n:h.n,c:h.c,step:$('sStep').textContent,dur:mins*60000})};
+$('pause').onclick=()=>{if(run.since){run.base=el();run.since=null}else run.since=Date.now();ls.set('run',run);paint()};
+$('plus').onclick=()=>{run.dur+=300000;ls.set('run',run);paint()};
+$('finish').onclick=()=>end(false);
+$('close').onclick=()=>$('timer').close();
+$('again').onclick=()=>begin({k:'do',n:last.n,c:last.c,step:last.step,dur:600000});
+$('timer').addEventListener('cancel',e=>{if(run)e.preventDefault()});
+
+/* Pause */
+let trig='',pT,p0;
+const drawTrigs=()=>$('trigs').innerHTML=TRIGS.map(t=>`<button data-t="${t}" aria-pressed="${t===trig}">${t}</button>`).join('');
+$('trigs').onclick=e=>{const t=e.target.dataset.t;if(t){trig=t===trig?'':t;drawTrigs();$('trigs').querySelector(`[data-t="${t}"]`).focus()}};
+$('urge').onclick=()=>{trig='';drawTrigs();p0=Date.now();const f=()=>{const s=(Date.now()-p0)/1000;$('breath').textContent=s>=60?'That’s a minute. How is it now?':(s%10<4?'Breathe in':'Breathe out')+', '+Math.ceil(60-s)};f();clearInterval(pT);pT=setInterval(f,250);$('pauseDlg').showModal()};
+$('pauseDlg').addEventListener('close',()=>clearInterval(pT));
+const passed=()=>{const v={k:'pass',n:'',c:0,min:0,at:Date.now()};if(trig)v.t=trig;put('sessions',newId(),v);$('pauseDlg').close()};
+$('pPassed').onclick=()=>{passed();toast('Noted. That’s one you let pass.')};
+$('pInstead').onclick=()=>{passed();another();scrollTo(0,0);$('go').focus()};
+$('pBack').onclick=()=>$('pauseDlg').close();
+$('pScroll').onclick=()=>{$('pauseDlg').close();begin({k:'scroll',n:'Scrolling, with a limit',step:'Keep this page open. When it chimes, close the app.',dur:600000,t:trig})};
+
+/* Lists and forms */
+$('log').onclick=e=>{const id=e.target.dataset.del;if(!id)return;const v={...all('sessions')[id]};del('sessions',id);toast('Entry removed.',()=>put('sessions',id,v))};
+$('more').onclick=()=>{shown+=30;render()};
+$('past').onsubmit=e=>{e.preventDefault();const h=habits().find(h=>h.id===$('pastWhat').value),m=Math.round(+$('pastMin').value);if(h&&m>0){put('sessions',newId(),{k:'do',n:h.n,c:h.c,min:m,at:Date.now()});toast(`Added ${dur(m)} of ${h.n.toLowerCase()}.`)}};
+const FIELDS=['hName','hSteps','hMin','pastMin'];
+const draft=()=>ls.set('draft',{editing,v:FIELDS.map(i=>$(i).value)});
+FIELDS.forEach(i=>$(i).addEventListener('input',draft));
+function mode(id){editing=id;$('hTitle').textContent=id?'Edit activity':'Add an activity';$('hSave').textContent=id?'Save changes':'Add activity';$('hCancel').hidden=!id}
+function clearForm(){$('hName').value=$('hSteps').value='';$('hMin').value='5';mode(null);draft()}
+$('hCancel').onclick=clearForm;
+$('habits').onclick=e=>{const {edit,off}=e.target.dataset,id=edit||off;if(!id)return;const {id:_,...h}=habits().find(h=>h.id===id);
+ if(off){put('habits',id,{...h,off:true});if(editing===id)clearForm();toast(h.n+' removed.',()=>put('habits',id,h))}
+ else{mode(id);$('hName').value=h.n;$('hSteps').value=h.s.join('\n');$('hMin').value=h.m;draft();$('hName').focus()}};
+$('hform').onsubmit=e=>{e.preventDefault();const n=$('hName').value.trim();if(!n)return;const old=editing&&{...BASE,...all('habits')}[editing];
+ put('habits',editing||newId(),{n,s:$('hSteps').value.split('\n').map(s=>s.trim()).filter(Boolean),m:+$('hMin').value,c:old?old.c:habits().length%COLORS.length});toast(n+' saved.');clearForm()};
+$('setup').innerHTML=SETUP.map(([id,t,d])=>`<li><label><input type="checkbox" id="set-${id}"><span><b>${t}</b>${d}</span></label></li>`).join('');
+$('setup').onchange=e=>put('setup',e.target.id.slice(4),{done:e.target.checked});
+
+const d0=ls.get('draft',null);if(d0){FIELDS.forEach((f,i)=>{if(d0.v[i])$(f).value=d0.v[i]});mode(d0.editing)}
+render();if(run)open();connect();
+let today=day(Date.now());setInterval(()=>{if(day(Date.now())!==today){today=day(Date.now());render()}},60000);
+}
+</script>
+</body>
+</html>

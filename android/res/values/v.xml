@@ -1,0 +1,6 @@
+<resources>
+<string name="app">Instead</string><string name="svc">Instead: block Shorts and limit social apps</string>
+<string name="desc">Notices when Shorts or Reels is open and closes it, and counts time in your social apps so it can lock them after 5 minutes and stop them at your daily limit. It listens only to YouTube, Instagram, TikTok, Facebook, Snapchat, X, Reddit, Threads, Pinterest and the address bar in Chrome. It has no internet access and saves only minutes used.</string>
+<color name="bg">#F9BF2C</color>
+<style name="T" parent="android:Theme.DeviceDefault.Light.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bg</item><item name="android:windowLightStatusBar">true</item></style>
+</resources>
