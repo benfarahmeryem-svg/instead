@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.instead.focus" android:versionCode="2" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.instead.focus" android:versionCode="3" android:versionName="1.2">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
   <!-- No INTERNET permission on purpose: nothing this app sees can leave the phone. -->
   <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
@@ -14,6 +14,8 @@
     <package android:name="com.snapchat.android"/><package android:name="com.twitter.android"/>
     <package android:name="com.reddit.frontpage"/><package android:name="com.instagram.barcelona"/>
     <package android:name="com.pinterest"/>
+    <package android:name="com.instagram.lite"/><package android:name="com.zhiliaoapp.musically.go"/>
+    <package android:name="com.ss.android.ugc.trill.go"/><package android:name="com.tiktok.lite.go"/><package android:name="com.twitter.android.lite"/>
   </queries>
   <application android:label="@string/app" android:icon="@mipmap/ic" android:theme="@style/T" android:allowBackup="false">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">

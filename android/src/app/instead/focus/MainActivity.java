@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         store = new Store(this);
+        Flavor.watchPermissions(this);
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -58,6 +59,7 @@ public class MainActivity extends Activity {
                 JSONArray apps = new JSONArray();
                 for (Store.App a : Store.APPS) if (installed(a)) apps.put(row(a.key, a.name));
                 return new JSONObject().put("on", Flavor.on(MainActivity.this)).put("usage", Flavor.usage(MainActivity.this)).put("overlay", Flavor.overlay(MainActivity.this)).put("shorts", row("shorts", "")).put("pause", row("pause", "")).put("apps", apps)
+                    .put("running", Flavor.running()).put("gapFrom", store.p.getLong("gapFrom", 0)).put("gapTo", store.p.getLong("gapTo", 0))
                     .put("blocked", store.blockedToday()).put("free", store.free()).toString();
             } catch (Exception e) { return "{}"; }
         }
@@ -65,6 +67,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean set(String key, int v) { return !Store.known(key) || v < 0 || v > Store.NONE || store.set(key, v); }
         @JavascriptInterface public void ideas(String json) { store.p.edit().putString("ideas", json).apply(); }
         @JavascriptInterface public void openAccess() { runOnUiThread(() -> startActivity(new Intent(Flavor.accessScreen()))); }
+        @JavascriptInterface public void demo() { runOnUiThread(Flavor::demo); }
         @JavascriptInterface public boolean lite() { return Flavor.LITE; }
         @JavascriptInterface public void openOverlay() { runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())))); }
         @JavascriptInterface public void openBattery() { runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))); }

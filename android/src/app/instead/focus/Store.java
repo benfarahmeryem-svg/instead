@@ -17,11 +17,11 @@ final class Store {
     }
     static final App[] APPS = {
         new App("yt", "YouTube", NONE, "com.google.android.youtube"),
-        new App("ig", "Instagram", 30, "com.instagram.android"),
-        new App("tt", "TikTok", 15, "com.zhiliaoapp.musically", "com.ss.android.ugc.trill"),
+        new App("ig", "Instagram", 30, "com.instagram.android", "com.instagram.lite"),
+        new App("tt", "TikTok", 15, "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.zhiliaoapp.musically.go", "com.ss.android.ugc.trill.go", "com.tiktok.lite.go"),
         new App("fb", "Facebook", 30, "com.facebook.katana", "com.facebook.lite"),
         new App("sc", "Snapchat", 30, "com.snapchat.android"),
-        new App("tw", "X", 30, "com.twitter.android"),
+        new App("tw", "X", 30, "com.twitter.android", "com.twitter.android.lite"),
         new App("rd", "Reddit", 30, "com.reddit.frontpage"),
         new App("th", "Threads", 30, "com.instagram.barcelona"),
         new App("pi", "Pinterest", 30, "com.pinterest"),
@@ -83,6 +83,15 @@ final class Store {
     void addStretch(long ms) { p.edit().putLong("s", stretch() + ms).putLong("sd", day()).putLong("sAt", System.currentTimeMillis()).apply(); }
     int unlocksToday() { return p.getLong("nd", -1) == day() ? p.getInt("n", 0) : 0; }
     void unlock() { p.edit().putInt("n", unlocksToday() + 1).putLong("nd", day()).putLong("s", 0).apply(); }
+
+    // ---- did the phone close the app? ----
+    void beat() { p.edit().putLong("beat", System.currentTimeMillis()).apply(); }
+    /** Call when the watcher starts. A long silence while the phone was on means something closed it. */
+    void started() {
+        long b = p.getLong("beat", 0), now = System.currentTimeMillis(), boot = now - android.os.SystemClock.elapsedRealtime();
+        if (b > boot && now - b > 5 * 60_000L) p.edit().putLong("gapFrom", b).putLong("gapTo", now).apply();
+        beat();
+    }
 
     int blockedToday() { return p.getLong("bd", -1) == day() ? p.getInt("b", 0) : 0; }
     void countBlock() { p.edit().putInt("b", blockedToday() + 1).putLong("bd", day()).apply(); }

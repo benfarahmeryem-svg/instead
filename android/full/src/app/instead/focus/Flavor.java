@@ -17,6 +17,9 @@ final class Flavor {
     }
     static boolean usage(Context c) { return true; }
     static boolean overlay(Context c) { return true; }
+    static boolean running() { return true; }
+    static void watchPermissions(Context c) { }
+    static void demo() { }
     static void start(Context c) { }   // Android runs the service itself
     static String accessScreen() { return Settings.ACTION_ACCESSIBILITY_SETTINGS; }
 }

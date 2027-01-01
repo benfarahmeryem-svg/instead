@@ -54,7 +54,7 @@ dialog .row{justify-content:center}
 @media(max-width:480px){#mins{gap:8px}#mins button{padding-inline:12px}#ball{margin:14px}.facts{grid-template-columns:1fr 1fr}.facts>:last-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #blocks .on{display:flex;gap:14px;align-items:center;justify-content:space-between}
-#limits{grid-template-columns:1fr;display:grid}#limits select{width:auto;max-width:46%}
+#batt{display:grid;gap:12px}#limits{grid-template-columns:1fr;display:grid}#limits select{width:auto;max-width:46%}
 .off{background:var(--ink);color:var(--field);border-radius:18px;padding:20px;display:grid;gap:12px}.off button{border-color:var(--bg);background:var(--bg);color:var(--ink)}.off .quiet{background:none;color:var(--field);border:0}
 </style>
 </head>
@@ -83,7 +83,7 @@ dialog .row{justify-content:center}
       <p>If Android says the setting is restricted: open App info, tap the three dots, choose “Allow restricted settings”, then come back here.</p>
       <div class="row"><button class="quiet" id="bInfo">Open App info</button></div></div>
     <p id="bState"></p>
-    <div id="batt" hidden><p>If your phone stops Instead in the background, the limits stop too. Find Instead in the battery list and choose “Don’t optimize”.</p><p><button id="bBatt">Open battery settings</button></p></div>
+    <div id="batt" hidden><p><button id="bDemo">Test the lock screen now</button></p><p id="bGap" hidden style="font-weight:600"></p><p>If your phone stops Instead in the background, the limits stop too. Find Instead in the battery list and choose “Don’t optimize”.</p><p><button id="bBatt">Open battery settings</button></p></div>
     <label id="shortsRow">YouTube Shorts and Instagram Reels<select id="bShorts"><option value="0">Blocked</option><option value="1">Allowed</option></select></label>
     <p id="bShortsNote"></p>
     <label>Lock after 5 minutes of scrolling<select id="bPause"><option value="0">On for all apps</option><option value="1">On for all apps except YouTube</option><option value="2">Off</option></select></label>
@@ -305,7 +305,9 @@ const $=i=>document.getElementById(i),T=[[0,'Blocked'],[5,'5 min'],[10,'10 min']
 function paint(){
  const s=JSON.parse(Blocker.state());if(!s.apps)return;
  const lite=Blocker.lite();$('off').hidden=s.on||lite;$('offLite').hidden=s.on||!lite;$('batt').hidden=!(s.on&&lite);$('shortsRow').hidden=lite;
- $('bUsage').disabled=s.usage;$('bOver').disabled=s.overlay;$('bState').textContent=s.on?(lite?'Limits are on. ':'Blocking is on. ')+(s.blocked?'Stopped '+s.blocked+(s.blocked===1?' time':' times')+' today.':'Nothing stopped yet today.'):'';
+ const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),gap=s.gapTo>Date.now()-864e5;$('bGap').hidden=!gap;if(gap)$('bGap').textContent='Your phone closed Instead between '+hm(s.gapFrom)+' and '+hm(s.gapTo)+', so nothing was limited then. Change the battery setting below.';
+ $('bDemo').disabled=!s.running;
+ $('bUsage').disabled=s.usage;$('bOver').disabled=s.overlay;$('bState').textContent=s.on&&!s.running?'Limits are allowed but not running yet. This should change in a few seconds.':s.on?(lite?'Limits are on. ':'Blocking is on. ')+(s.blocked?'Stopped '+s.blocked+(s.blocked===1?' time':' times')+' today.':'Nothing stopped yet today.'):'';
  $('bShorts').value=s.shorts.value;$('bShortsNote').textContent=s.shorts.next>=0?'Allowed from tomorrow.':'';$('bShortsNote').hidden=lite||s.shorts.next<0;
  $('bPause').value=s.pause.value;$('bPauseNote').textContent=s.pause.next>=0?$('bPause').options[s.pause.next].text+' from tomorrow.':'';$('bPauseNote').hidden=s.pause.next<0;
  $('limits').innerHTML=s.apps.map(a=>'<li><div><b>'+a.name+'</b><small>'+a.used+' min today'+(a.next>=0?'. '+L[a.next]+' from tomorrow':'')+'</small></div><select aria-label="'+a.name+' daily limit" data-k="'+a.key+'">'+T.map(([v,n])=>'<option value="'+v+'"'+(v===a.value?' selected':'')+'>'+n+'</option>').join('')+'</select></li>').join('')||'<li>None of the supported social apps are installed.</li>';
@@ -313,9 +315,9 @@ function paint(){
 $('bShorts').onchange=e=>{Blocker.set('shorts',+e.target.value);paint()};
 $('bPause').onchange=e=>{Blocker.set('pause',+e.target.value);paint()};
 $('limits').onchange=e=>{Blocker.set(e.target.dataset.k,+e.target.value);paint()};
-$('bUsage').onclick=()=>Blocker.openAccess();$('bOver').onclick=()=>Blocker.openOverlay();$('bBatt').onclick=()=>Blocker.openBattery();
+$('bUsage').onclick=()=>Blocker.openAccess();$('bOver').onclick=()=>Blocker.openOverlay();$('bDemo').onclick=()=>Blocker.demo();$('bBatt').onclick=()=>Blocker.openBattery();
 $('bOn').onclick=()=>Blocker.openAccess();$('bInfo').onclick=()=>Blocker.openInfo();
-window.onBlocker=paint;
+window.onBlocker=()=>{paint();setTimeout(paint,1500)};
 window.onBack=()=>{const d=$('pauseDlg');if(d.open){d.close();return true}return false};
 paint();setInterval(()=>{if(!document.hidden&&document.activeElement?.tagName!=='SELECT')paint()},15000);
 }

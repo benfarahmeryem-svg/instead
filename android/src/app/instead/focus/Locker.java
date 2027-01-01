@@ -59,6 +59,9 @@ final class Locker {
         return app != null && (overLimit(app) || locked(app, pkg));
     }
 
+    /** Shows the lock screen on request, so the user can see that it works on their phone. */
+    void demo() { show("The lock works", "This is what covers an app after 5 minutes of scrolling.", null, null); }
+
     void stop() { flush(); hide(); h.removeCallbacksAndMessages(null); }
 
     // ---- time limits ----
