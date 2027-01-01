@@ -1,7 +1,6 @@
 package app.instead.focus;
 
 import android.app.Activity;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -34,20 +33,12 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.onBlocker&&onBlocker()", null); }
+    @Override protected void onResume() { super.onResume(); Flavor.start(this); web.onResume(); web.evaluateJavascript("window.onBlocker&&onBlocker()", null); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     @Override public void onBackPressed() {
         web.evaluateJavascript("window.onBack?onBack():false", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
-    }
-
-    boolean serviceOn() {
-        String s = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (s == null) return false;
-        ComponentName me = new ComponentName(this, BlockService.class);
-        for (String x : s.split(":")) if (me.equals(ComponentName.unflattenFromString(x))) return true;
-        return false;
     }
 
     boolean installed(Store.App a) {
@@ -66,14 +57,17 @@ public class MainActivity extends Activity {
             try {
                 JSONArray apps = new JSONArray();
                 for (Store.App a : Store.APPS) if (installed(a)) apps.put(row(a.key, a.name));
-                return new JSONObject().put("on", serviceOn()).put("shorts", row("shorts", "")).put("pause", row("pause", "")).put("apps", apps)
+                return new JSONObject().put("on", Flavor.on(MainActivity.this)).put("usage", Flavor.usage(MainActivity.this)).put("overlay", Flavor.overlay(MainActivity.this)).put("shorts", row("shorts", "")).put("pause", row("pause", "")).put("apps", apps)
                     .put("blocked", store.blockedToday()).put("free", store.free()).toString();
             } catch (Exception e) { return "{}"; }
         }
         /** True if it applies now, false if it starts tomorrow. */
         @JavascriptInterface public boolean set(String key, int v) { return !Store.known(key) || v < 0 || v > Store.NONE || store.set(key, v); }
         @JavascriptInterface public void ideas(String json) { store.p.edit().putString("ideas", json).apply(); }
-        @JavascriptInterface public void openAccess() { runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))); }
+        @JavascriptInterface public void openAccess() { runOnUiThread(() -> startActivity(new Intent(Flavor.accessScreen()))); }
+        @JavascriptInterface public boolean lite() { return Flavor.LITE; }
+        @JavascriptInterface public void openOverlay() { runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())))); }
+        @JavascriptInterface public void openBattery() { runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))); }
         @JavascriptInterface public void openInfo() { runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())))); }
     }
 }

@@ -1,22 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.instead.focus" android:versionCode="1" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.instead.focus" android:versionCode="2" android:versionName="1.1">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
   <!-- No INTERNET permission on purpose: nothing this app sees can leave the phone. -->
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <queries>
     <package android:name="com.google.android.youtube"/><package android:name="com.instagram.android"/>
     <package android:name="com.zhiliaoapp.musically"/><package android:name="com.ss.android.ugc.trill"/>
     <package android:name="com.facebook.katana"/><package android:name="com.facebook.lite"/>
     <package android:name="com.snapchat.android"/><package android:name="com.twitter.android"/>
     <package android:name="com.reddit.frontpage"/><package android:name="com.instagram.barcelona"/>
-    <package android:name="com.pinterest"/><package android:name="com.android.chrome"/>
+    <package android:name="com.pinterest"/>
   </queries>
   <application android:label="@string/app" android:icon="@mipmap/ic" android:theme="@style/T" android:allowBackup="false">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
-    <service android:name=".BlockService" android:exported="false" android:label="@string/svc" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-      <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
-      <meta-data android:name="android.accessibilityservice" android:resource="@xml/svc"/>
+    <service android:name=".WatchService" android:exported="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Enforces the time limits the user set for social apps"/>
     </service>
+    <receiver android:name=".BootReceiver" android:exported="false">
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+    </receiver>
   </application>
 </manifest>

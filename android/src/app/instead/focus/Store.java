@@ -34,7 +34,7 @@ final class Store {
 
     static long day() { return LocalDate.now().toEpochDay(); }
     static int def(String key) {
-        if (key.equals("pause")) return 1; // 0 = every app, 1 = every app but YouTube, 2 = off
+        if (key.equals("pause")) return Flavor.LITE ? 0 : 1; // 0 = every app, 1 = every app but YouTube, 2 = off
         for (App a : APPS) if (a.key.equals(key)) return a.def;
         return 0; // "shorts": 0 = blocked
     }
